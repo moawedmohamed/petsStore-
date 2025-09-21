@@ -1,4 +1,4 @@
-export type Animals = 'bird' | 'cat' | 'dog' | 'rabbit'| 'reptile'
+export type Animals = 'bird' | 'cat' | 'dog' | 'rabbit' | 'reptile'
 export interface Pet {
     id: number,
     name: string

@@ -7,6 +7,7 @@ import { Animals, Pet, SearchParamsType } from '../types';
 import { useDispatch, useSelector } from 'react-redux';
 import { searchAllPets } from '../feature/search-pets/searchPetSlice';
 import { useAppDispatch, useAppSelector } from '../app/hooks';
+import { useGetBreedListQuery, useGetBreedSearchQuery } from '../services/pet';
 const SearchParams = () => {
   const ANIMALS = ['bird', 'cat', 'dog', 'rabbit', 'reptile'];
 
@@ -14,10 +15,14 @@ const SearchParams = () => {
   const selector = useAppSelector((state) => state.searchPetsParams.value);
   console.log('dispatch', dispatch);
   console.log('selector', selector);
-  const breedsQuery = useBreedList(selector.animal);
+  const breedsQuery = useGetBreedListQuery(selector.animal, {
+    skip: !selector.animal, 
+  });
   const breeds = breedsQuery.data?.breeds ?? [];
-  const petsQuey = useBreedsSearch(selector);
-  const pets = petsQuey.data ?? [];
+  const petsQuey = useGetBreedSearchQuery(selector);
+  console.log(petsQuey);
+
+  const pets = petsQuey.data?.pets ?? [];
   const [adoptedPet] = useContext(AdoptedPetContext);
   console.log(petsQuey);
 
