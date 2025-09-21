@@ -1,7 +1,14 @@
-import { Component } from 'react';
+import { Component, ErrorInfo, ReactElement } from 'react';
 import ErrorMessage from './ErrorMessage';
-
-class ErrorBoundaries extends Component {
+type Props = {
+  children: ReactElement;
+};
+type State = {
+  hasError: boolean;
+  error: null | Error;
+  errorInfo: null | ErrorInfo;
+};
+class ErrorBoundaries extends Component<Props, State> {
   state = {
     hasError: false,
     error: null,
@@ -10,7 +17,7 @@ class ErrorBoundaries extends Component {
   static getDerivedStateFromError() {
     return { hasError: true };
   }
-  componentDidCatch(error, errorInfo) {
+  componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     this.setState({ error, errorInfo });
   }
   render() {

@@ -4,8 +4,14 @@ import { Component } from 'react';
 // const CarouselFu = () => {
 //   return <div>Carousel</div>;
 // };
-class Carousel extends Component {
-  state = {
+type Props = {
+  images: string[];
+};
+type State = {
+  active: number;
+};
+class Carousel extends Component<Props, State> {
+  state: State = {
     active: 0,
   };
   static defaultProps = {
@@ -25,11 +31,10 @@ class Carousel extends Component {
               key={image}
               src={image}
               alt="animal"
-              data-index={index}
               className={index === active ? 'active' : ''}
-              onClick={(e) =>
-                this.setState({ active: +e.target.dataset.index })
-              }
+              onClick={(e) => {
+                this.setState({ active: index! });
+              }}
             />
           ))}
         </div>

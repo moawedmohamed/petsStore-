@@ -1,10 +1,13 @@
 // eslint-disable-next-line import/named
 import { Link } from 'react-router-dom';
 import Pet from './Pet';
-
-const Result = ({ pets }) => {
+import { Pet as PetType } from '../types';
+type props = {
+  pets: PetType[];
+};
+const Result = ({ pets }: props) => {
   console.log(pets);
-  
+
   return (
     <div className="search">
       {!pets.length ? (
@@ -13,6 +16,7 @@ const Result = ({ pets }) => {
         pets.map((pet) => (
           <Link to={`/details/${pet.id}`} key={pet.id}>
             <Pet
+              id={pet.id}
               animal={pet.animal}
               breed={pet.breed}
               name={pet.name}

@@ -3,29 +3,33 @@ import useBreedList from '../hooks/useBreedList';
 import Result from '../components/Result';
 import useBreedsSearch from '../hooks/useBreedsSearch';
 import AdoptedPetContext from '../context/AdoptedPetContext';
+import { Animals, Pet, SearchParamsType } from '../types';
+import { useDispatch, useSelector } from 'react-redux';
+import { searchAllPets } from '../feature/search-pets/searchPetSlice';
+import { useAppDispatch, useAppSelector } from '../app/hooks';
 const SearchParams = () => {
-  const ANIMALS = ['bird', 'cat', 'dog', 'rabbit'];
-  const [SearchParams, setSearchParams] = useState({
-    location: '',
-    animal: '',
-    breed: '',
-  });
-  const { location, animal, breed } = SearchParams;
-  const breedsQuery = useBreedList(animal);
+  const ANIMALS = ['bird', 'cat', 'dog', 'rabbit', 'reptile'];
+
+  const dispatch = useAppDispatch();
+  const selector = useAppSelector((state) => state.searchPetsParams.value);
+  console.log('dispatch', dispatch);
+  console.log('selector', selector);
+  const breedsQuery = useBreedList(selector.animal);
   const breeds = breedsQuery.data?.breeds ?? [];
-  const petsQuey = useBreedsSearch({ animal, location, breed });
+  const petsQuey = useBreedsSearch(selector);
   const pets = petsQuey.data ?? [];
   const [adoptedPet] = useContext(AdoptedPetContext);
   console.log(petsQuey);
 
   // *handlers
-  const handleSubmit = (e) => {
+  const handleSubmit = (e: any) => {
     e.preventDefault();
-    const formData = new FormData(e.target);
+    const formData = new FormData(e.currentTarget);
     const location = formData.get('location');
     const animal = formData.get('animal');
     const breed = formData.get('breed');
-    setSearchParams({ location, animal, breed });
+    // setSearchParams({ location, animal, breed } as SearchParamsType);
+    dispatch(searchAllPets({ location, animal, breed } as SearchParamsType));
   };
   return (
     <div className="search-params">
@@ -37,20 +41,27 @@ const SearchParams = () => {
         )}
         <label htmlFor="location">
           location
-          <input id="location" name="location" placeholder="location" />
+          <input
+            id="location"
+            name="location"
+            placeholder="location"
+            defaultValue={selector.location}
+          />
         </label>
         <label htmlFor="animal">
           Animal
           <select
             id="animal"
             name="animal"
-            value={animal}
+            defaultValue={selector.animal}
             onChange={(e) => {
-              setSearchParams({
-                ...setSearchParams,
-                animal: e.target.value,
-                breed: '',
-              });
+              dispatch(
+                searchAllPets({
+                  ...selector,
+                  animal: e.target.value as Animals,
+                  breed: '',
+                })
+              );
             }}
           >
             <option />
@@ -65,7 +76,12 @@ const SearchParams = () => {
         </label>
         <label htmlFor="breed">
           Breed
-          <select disabled={!breeds.length} id="breed" name="breed">
+          <select
+            disabled={!breeds.length}
+            id="breed"
+            name="breed"
+            defaultValue={selector.breed}
+          >
             <option />
             {breeds.map((breed) => {
               return (
@@ -78,7 +94,8 @@ const SearchParams = () => {
         </label>
         <button type="submit">submit</button>
       </form>
-      <Result pets={pets} />
+      {petsQuey.isError && <span>{(petsQuey.error as Error).message}</span>}
+      {petsQuey.data && <Result pets={pets as Pet[]} />}
     </div>
   );
 };

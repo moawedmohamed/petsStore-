@@ -1,7 +1,8 @@
 import axios from 'axios';
-import { useQuery } from '@tanstack/react-query';
+import { QueryFunction, useQuery } from '@tanstack/react-query';
+import { SearchApiResponse, SearchParamsType } from '../types';
 
-const fetchPets = async ({ queryKey }) => {
+const fetchPets: QueryFunction<SearchApiResponse, ['search-pets', SearchParamsType]> = async ({ queryKey }) => {
   const [, { animal = '', location = '', breed = '' }] = queryKey;
   console.log(queryKey);
 
@@ -10,9 +11,9 @@ const fetchPets = async ({ queryKey }) => {
   );
   return res.data.pets;
 };
-const useBreedsSearch = (searchParams) => {
+const useBreedsSearch = (searchParams: SearchParamsType) => {
   return useQuery({
-    queryKey: ['pets', searchParams],
+    queryKey: ['search-pets', searchParams],
     queryFn: fetchPets,
     enabled:
       !!searchParams.animal || !!searchParams.location || !!searchParams.breed,

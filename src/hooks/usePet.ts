@@ -1,6 +1,7 @@
-import { useQuery } from '@tanstack/react-query';
+import { QueryFunction, useQuery } from '@tanstack/react-query';
+import { SearchApiResponse } from '../types';
 
-const fetchPet = async ({ queryKey }) => {
+const fetchPet: QueryFunction<SearchApiResponse, ['pet', number]> = async ({ queryKey }) => {
   const [, id] = queryKey;
   console.log(queryKey);
   const res = await fetch(`http://pets-v2.dev-apis.com/pets/?id=${id}`);
@@ -8,7 +9,7 @@ const fetchPet = async ({ queryKey }) => {
   console.log(json);
   return json;
 };
-const usePet = (petId) => {
+const usePet = (petId: number) => {
   return useQuery({
     queryKey: ['pet', petId],
     queryFn: fetchPet,

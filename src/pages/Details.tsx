@@ -6,15 +6,19 @@ import usePet from '../hooks/usePet';
 import Carousel from '../components/Carousel';
 import { lazy, useContext, useState } from 'react';
 import AdoptedPetContext from '../context/AdoptedPetContext';
+import { Pet } from '../types';
 const Modal = lazy(() => import('../components/Modal'));
 const Details = () => {
   const [showModal, setShowModal] = useState(false);
   const navigate = useNavigate();
   const [, setAdoptedPet] = useContext(AdoptedPetContext);
   const { id } = useParams();
-  const petQuery = usePet(id);
+  if (!id) {
+    throw new Error('no id provided');
+  }
+  const petQuery = usePet(+id);
   console.log(petQuery.data?.pets);
-  let pets = petQuery.data?.pets?.[0];
+  let pets = petQuery.data?.pets?.[0] as Pet;
   let images = pets?.images || [];
   //  `http://pets-v2.dev-apisdddd.com/pets/?id=${id}`
 
